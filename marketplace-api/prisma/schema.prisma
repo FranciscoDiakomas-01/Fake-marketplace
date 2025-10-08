@@ -1,0 +1,105 @@
+// ============================================
+// Author: Francisco Diakomas
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  SHIPPED
+  DELIVERED
+  RETURNED
+  REFUNDED
+}
+
+model User {
+  id         String     @id @default(uuid())
+  name       String
+  profileUrl String?
+  email      String     @unique
+  telephone  String?  @unique
+  password   String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  products   Product[]
+  carts      Cart[]
+  orders     Order[]
+}
+
+
+model Product {
+  id          String    @id @default(uuid())
+  title        String
+  description String
+  category    String
+  imageUrl    String?
+  price       Float
+  stock       Int       @default(0)
+  sellerId    String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@unique([title, sellerId])
+  seller      User      @relation(fields: [sellerId], references: [id])
+  cartItems   CartItem[]
+}
+
+
+model Cart {
+  id         String      @id @default(uuid())
+  buyerId    String
+  buyer      User        @relation(fields: [buyerId], references: [id])
+  items      CartItem[]
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+
+model CartItem {
+  id         String     @id @default(uuid())
+  quantity   Int        @default(1)
+  productId  String
+  cartId     String
+  product    Product    @relation(fields: [productId], references: [id])
+  cart       Cart       @relation(fields: [cartId], references: [id])
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+
+model Order {
+  id           String        @id @default(uuid())
+  orderNumber  String        @unique
+  buyerId      String
+  buyer        User          @relation(fields: [buyerId], references: [id])
+  total        Float
+  status       OrderStatus   @default(PENDING)
+  payment      Payment?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Payment {
+  id         String          @id @default(uuid())
+  orderId    String           @unique
+  order      Order            @relation(fields: [orderId], references: [id])
+  method     String
+  amount     Float
+  status     PaymentStatus    @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
