@@ -1,34 +1,35 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Param, Patch, Get, Req } from '@nestjs/common';
 import { PaymentsService } from './payments.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
-import { UpdatePaymentDto } from './dto/update-payment.dto';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
+@ApiTags('Payments')
+@ApiBearerAuth()
 @Controller('payments')
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post()
-  create(@Body() createPaymentDto: CreatePaymentDto) {
-    return this.paymentsService.create(createPaymentDto);
+  @ApiOperation({ summary: 'Simular pagamento de um pedido' })
+  async createPayment(@Req() req, @Body() dto: CreatePaymentDto) {
+    return this.paymentsService.createPayment(req.user.id, dto);
   }
 
-  @Get()
-  findAll() {
-    return this.paymentsService.findAll();
+  @Patch(':id/approve')
+  @ApiOperation({ summary: 'Aprovar pagamento (somente vendedor)' })
+  async approvePayment(@Req() req, @Param('id') id: string) {
+    return this.paymentsService.approvePayment(Number(id), req.user.id);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.paymentsService.findOne(+id);
+  @Get('me')
+  @ApiOperation({ summary: 'Listar meus pagamentos (cliente)' })
+  async getMyPayments(@Req() req) {
+    return this.paymentsService.getMyPayments(req.user.id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePaymentDto: UpdatePaymentDto) {
-    return this.paymentsService.update(+id, updatePaymentDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.paymentsService.remove(+id);
+  @Get('history')
+  @ApiOperation({ summary: 'Histórico de compras do cliente' })
+  async getPurchaseHistory(@Req() req) {
+    return this.paymentsService.getPurchaseHistory(req.user.id);
   }
 }

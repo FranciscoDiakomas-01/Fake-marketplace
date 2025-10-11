@@ -10,50 +10,76 @@ import { UpdateCartItemDto } from './dto/update-cart.dto';
 @Injectable()
 export class CartService {
   constructor(private readonly database: DatabaseService) {}
+  public async getOrCreateCart(userId: number) {
+    let [User, cart] = await Promise.all([
+      this.database.user.findFirst({
+        where: {
+          id: userId,
+        },
+      }),
+      this.database.cart.findFirst({
+        where: { buyerId: userId, isActive: true },
+        include: { items: true },
+      }),
+    ]);
 
-  async getOrCreateCart(userId: string) {
-    let cart = await this.database.cart.findFirst({
-      where: { buyerId: userId, isActive: true },
-      include: { items: true },
-    });
-
+    if (!User) {
+      throw new NotFoundException('User not found');
+    }
     if (!cart) {
       cart = await this.database.cart.create({
         data: { buyerId: userId },
         include: { items: true },
       });
     }
-
-    return cart;
+    return {
+      data: cart,
+    };
   }
+  public async addItem(userId: number, dto: CreateCartItemDto) {
+    const [User, Product, Cart] = await Promise.all([
+      this.database.user.findFirst({
+        where: {
+          id: userId,
+        },
+      }),
+      this.database.product.findUnique({
+        where: { id: dto.productId },
+      }),
+      this.getOrCreateCart(userId),
+    ]);
 
-  async addItem(userId: string, dto: CreateCartItemDto) {
-    const product = await this.database.product.findUnique({
-      where: { id: dto.productId },
-    });
-    if (!product) throw new NotFoundException('Produto não encontrado');
-
-    const cart = await this.getOrCreateCart(userId);
-    const existingItem = cart.items.find(
+    if (!Product) throw new NotFoundException('Produto não encontrado');
+    if (!User) throw new NotFoundException('Usuário não encontrado');
+    const existingItem = Cart.data.items.find(
       (item) => item.productId === dto.productId,
     );
     if (existingItem) {
-      return this.database.cartItem.update({
+      const updated = await this.database.cartItem.update({
         where: { id: existingItem.id },
         data: { quantity: existingItem.quantity + dto.quantity },
       });
+      return {
+        data: updated,
+      };
     }
 
-    return this.database.cartItem.create({
+    const created = await this.database.cartItem.create({
       data: {
-        cartId: cart.id,
+        cartId: Cart.data.id,
         productId: dto.productId,
         quantity: dto.quantity,
       },
     });
+    return {
+      data: created,
+    };
   }
-
-  async updateItem(userId: string, itemId: string, dto: UpdateCartItemDto) {
+  public async updateItem(
+    userId: number,
+    itemId: number,
+    dto: UpdateCartItemDto,
+  ) {
     const item = await this.database.cartItem.findUnique({
       where: { id: itemId },
       include: { cart: true },
@@ -63,9 +89,12 @@ export class CartService {
     if (item.cart.buyerId !== userId)
       throw new BadRequestException('Você não pode alterar esse item');
 
-    return this.database.cartItem.update({ where: { id: itemId }, data: dto });
+    return await this.database.cartItem.update({
+      where: { id: itemId },
+      data: dto,
+    });
   }
-  async removeItem(userId: string, itemId: string) {
+  public async removeItem(userId: number, itemId: number) {
     const item = await this.database.cartItem.findUnique({
       where: { id: itemId },
       include: { cart: true },
@@ -75,10 +104,9 @@ export class CartService {
     if (item.cart.buyerId !== userId)
       throw new BadRequestException('Você não pode remover esse item');
 
-    return this.database.cartItem.delete({ where: { id: itemId } });
+    return await this.database.cartItem.delete({ where: { id: itemId } });
   }
-
-  async getCart(userId: string) {
+  public async getCart(userId: number) {
     const cart = await this.database.cart.findFirst({
       where: { buyerId: userId, isActive: true },
       include: { items: true },

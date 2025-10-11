@@ -3,11 +3,14 @@ import { IsInt, IsNotEmpty, IsPositive, IsString } from 'class-validator';
 
 export class CreateCartItemDto {
   @ApiProperty()
-  @IsString()
-  productId: string;
+  @IsInt()
+  @IsPositive()
+  @IsNotEmpty()
+  productId: number;
 
   @ApiProperty()
   @IsInt()
   @IsPositive()
+  @IsNotEmpty()
   quantity: number;
 }

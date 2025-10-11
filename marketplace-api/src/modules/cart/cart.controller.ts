@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   Req,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { CreateCartItemDto } from './dto/create-cart.dto';
@@ -35,7 +36,7 @@ export class CartController {
   @ApiOperation({ summary: 'Atualizar item do carrinho' })
   updateItem(
     @Req() req: AuthRequest,
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCartItemDto,
   ) {
     return this.cartService.updateItem(req.user.id, id, dto);
@@ -43,7 +44,7 @@ export class CartController {
 
   @Delete('item/:id')
   @ApiOperation({ summary: 'Remover item do carrinho' })
-  removeItem(@Req() req: AuthRequest, @Param('id') id: string) {
+  removeItem(@Req() req: AuthRequest, @Param('id', ParseIntPipe) id: number) {
     return this.cartService.removeItem(req.user.id, id);
   }
 }

@@ -8,6 +8,7 @@ import {
   Param,
   Query,
   Req,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -33,8 +34,8 @@ export class ProductsController {
   @ApiQuery({ name: 'search', required: false })
   getMyProducts(
     @Req() req: AuthRequest,
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
+    @Query('page', ParseIntPipe) page?: number,
+    @Query('limit', ParseIntPipe) limit?: number,
     @Query('search') search?: string,
   ) {
     return this.productsService.getMyProduct({
@@ -51,8 +52,8 @@ export class ProductsController {
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
   getProducts(
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
+    @Query('page', ParseIntPipe) page?: number,
+    @Query('limit', ParseIntPipe) limit?: number,
     @Query('search') search?: string,
   ) {
     return this.productsService.getProducts({
@@ -64,7 +65,7 @@ export class ProductsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Detalhes de um produto' })
-  getProductDetails(@Param('id') productId: number) {
+  getProductDetails(@Param('id', ParseIntPipe) productId: number) {
     return this.productsService.getProductDetails(productId);
   }
 
@@ -72,7 +73,7 @@ export class ProductsController {
   @ApiOperation({ summary: 'Atualizar um produto' })
   updateProduct(
     @Req() req: AuthRequest,
-    @Param('id') productId: number,
+    @Param('id', ParseIntPipe) productId: number,
     @Body() updateProductDto: UpdateProductDto,
   ) {
     return this.productsService.updateProduct(
@@ -84,7 +85,10 @@ export class ProductsController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Deletar um produto' })
-  deleteProduct(@Req() req: AuthRequest, @Param('id') productId: number) {
+  deleteProduct(
+    @Req() req: AuthRequest,
+    @Param('id', ParseIntPipe) productId: number,
+  ) {
     return this.productsService.deleteProducts(req.user.id, productId);
   }
 }
