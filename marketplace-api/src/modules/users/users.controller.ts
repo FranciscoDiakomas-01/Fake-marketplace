@@ -1,34 +1,61 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Delete,
+  Query,
+  Req,
+  ParseIntPipe,
+  Put,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { updateUserCrentials, UpdateUserDto } from './dto/update-user.dto';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import type { AuthRequest } from 'src/core/types';
 
+@ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
-  }
-
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  @ApiOperation({ summary: 'Listar usuários com  paginação' })
+  findAll(
+    @Query('page', ParseIntPipe) page: number,
+    @Query('limmit', ParseIntPipe) limmit: number,
+  ) {
+    return this.usersService.getAllUsers(page, limmit);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(+id);
+  @Get('me')
+  @ApiOperation({ summary: 'Buscar dados do usuário logado' })
+  findMe(@Req() req: AuthRequest) {
+    return this.usersService.getMyData(req.user.id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(+id, updateUserDto);
+  @Patch('me')
+  @ApiOperation({ summary: 'Atualizar dados do usuário logado' })
+  updateMe(@Req() req: AuthRequest, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.updateMyprofile(req.user.id, updateUserDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(+id);
+  @Put('me')
+  @ApiOperation({ summary: 'Atualizar dados do usuário logado' })
+  updateMyCredentials(
+    @Req() req: AuthRequest,
+    @Body() updateUserDto: updateUserCrentials,
+  ) {
+    return this.usersService.upateCredentials({
+      ...updateUserDto,
+      userId: req.user.id,
+    });
+  }
+
+  @Delete('me')
+  @ApiOperation({ summary: 'Deletar usuário logado' })
+  removeMe(@Req() req: AuthRequest) {
+    return this.usersService.deleteMyAcount(req.user.id);
   }
 }

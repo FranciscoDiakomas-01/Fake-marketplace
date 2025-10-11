@@ -1,26 +1,89 @@
-import { Injectable } from '@nestjs/common';
-import { CreateCartDto } from './dto/create-cart.dto';
-import { UpdateCartDto } from './dto/update-cart.dto';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import { DatabaseService } from 'src/database/database.service';
+import { CreateCartItemDto } from './dto/create-cart.dto';
+import { UpdateCartItemDto } from './dto/update-cart.dto';
 
 @Injectable()
 export class CartService {
-  create(createCartDto: CreateCartDto) {
-    return 'This action adds a new cart';
+  constructor(private readonly database: DatabaseService) {}
+
+  async getOrCreateCart(userId: string) {
+    let cart = await this.database.cart.findFirst({
+      where: { buyerId: userId, isActive: true },
+      include: { items: true },
+    });
+
+    if (!cart) {
+      cart = await this.database.cart.create({
+        data: { buyerId: userId },
+        include: { items: true },
+      });
+    }
+
+    return cart;
   }
 
-  findAll() {
-    return `This action returns all cart`;
+  async addItem(userId: string, dto: CreateCartItemDto) {
+    const product = await this.database.product.findUnique({
+      where: { id: dto.productId },
+    });
+    if (!product) throw new NotFoundException('Produto não encontrado');
+
+    const cart = await this.getOrCreateCart(userId);
+    const existingItem = cart.items.find(
+      (item) => item.productId === dto.productId,
+    );
+    if (existingItem) {
+      return this.database.cartItem.update({
+        where: { id: existingItem.id },
+        data: { quantity: existingItem.quantity + dto.quantity },
+      });
+    }
+
+    return this.database.cartItem.create({
+      data: {
+        cartId: cart.id,
+        productId: dto.productId,
+        quantity: dto.quantity,
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} cart`;
+  async updateItem(userId: string, itemId: string, dto: UpdateCartItemDto) {
+    const item = await this.database.cartItem.findUnique({
+      where: { id: itemId },
+      include: { cart: true },
+    });
+    if (!item) throw new NotFoundException('Item não encontrado');
+
+    if (item.cart.buyerId !== userId)
+      throw new BadRequestException('Você não pode alterar esse item');
+
+    return this.database.cartItem.update({ where: { id: itemId }, data: dto });
+  }
+  async removeItem(userId: string, itemId: string) {
+    const item = await this.database.cartItem.findUnique({
+      where: { id: itemId },
+      include: { cart: true },
+    });
+    if (!item) throw new NotFoundException('Item não encontrado');
+
+    if (item.cart.buyerId !== userId)
+      throw new BadRequestException('Você não pode remover esse item');
+
+    return this.database.cartItem.delete({ where: { id: itemId } });
   }
 
-  update(id: number, updateCartDto: UpdateCartDto) {
-    return `This action updates a #${id} cart`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} cart`;
+  async getCart(userId: string) {
+    const cart = await this.database.cart.findFirst({
+      where: { buyerId: userId, isActive: true },
+      include: { items: true },
+    });
+    if (!cart) throw new NotFoundException('Carrinho não encontrado');
+    return cart;
   }
 }
