@@ -4,7 +4,9 @@ export default class JwtService {
   private readonly secretKey = process.env.JWT_SECRET || 'default_secret_key';
 
   generateToken(payload: object, options?: jwt.SignOptions): string {
-    return jwt.sign(payload, this.secretKey, options);
+    return jwt.sign(payload, this.secretKey, {
+      expiresIn: '1hr',
+    });
   }
 
   verifyToken(token: string) {
