@@ -70,7 +70,11 @@ export class OrdersService {
       where: { buyerId },
       include: {
         payment: true,
-        seller: true,
+        seller: {
+          omit: {
+            password: true,
+          },
+        },
         cart: { include: { items: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -81,7 +85,15 @@ export class OrdersService {
   public async getSales(sellerId: number) {
     const data = await this.database.order.findMany({
       where: { sellerId },
-      include: { buyer: true, payment: true, cart: true },
+      include: {
+        buyer: {
+          omit: {
+            password: true,
+          },
+        },
+        payment: true,
+        cart: true,
+      },
       orderBy: { createdAt: 'desc' },
     });
     return {
@@ -94,8 +106,16 @@ export class OrdersService {
       where: { id: orderId },
       include: {
         payment: true,
-        buyer: true,
-        seller: true,
+        buyer: {
+          omit: {
+            password: true,
+          },
+        },
+        seller: {
+          omit: {
+            password: true,
+          },
+        },
         cart: { include: { items: { include: { product: true } } } },
       },
     });

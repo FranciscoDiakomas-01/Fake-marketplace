@@ -1,5 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsPositive, IsString, IsUrl } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 
 export class UpdateProductDto {
   @ApiPropertyOptional({ example: 'Tênis Esportivo' })
@@ -27,10 +34,4 @@ export class UpdateProductDto {
   @IsInt()
   @IsPositive()
   price?: number;
-
-  @ApiPropertyOptional({ example: 10 })
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  stock?: number;
 }

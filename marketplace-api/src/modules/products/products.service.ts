@@ -2,6 +2,7 @@ import {
   Injectable,
   ForbiddenException,
   NotFoundException,
+  ConflictException,
 } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -27,14 +28,29 @@ export class ProductsService {
     };
   }
   public async createProduct(userid: number, data: CreateProductDto) {
-    const User = await this.database.user.findFirst({
-      where: {
-        id: userid,
-      },
-      omit: {
-        password: true,
-      },
-    });
+    const [User, ExistedProduct] = await Promise.all([
+      this.database.user.findFirst({
+        where: {
+          id: userid,
+        },
+        omit: {
+          password: true,
+        },
+      }),
+      this.database.product.findFirst({
+        where: {
+          title: {
+            equals: data.title,
+          },
+          sellerId: userid,
+        },
+      }),
+    ]);
+
+    if (ExistedProduct) {
+      throw new ConflictException('Você ja tem um produto com esse nome');
+    }
+
     if (!User) {
       throw new NotFoundException('User not found');
     }

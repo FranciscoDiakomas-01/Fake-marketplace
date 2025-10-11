@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsPositive,
   IsString,
   IsUrl,
@@ -30,14 +31,9 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @ApiProperty({ example: 199.99 })
-  @IsInt()
+  @IsNumber()
   @IsPositive()
   @IsNotEmpty()
   price: number;
 
-  @ApiProperty({ example: 10 })
-  @IsInt()
-  @IsPositive()
-  @IsNotEmpty()
-  stock: number;
 }
