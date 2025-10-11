@@ -53,43 +53,12 @@ Lista de compras
 
 # 🧑‍💼 Compradores
 
-Wishlist (favoritos)
-Histórico de compras
-Preferência de pagamento
-Sistema de pontos e fidelidade
-Localização para entregas e cálculos de frete
-
 # 🚚 Carrinhas (Logística)
-
-Rastreamento em tempo real (via WebSocket)
-Estados: AVAILABLE, ON_DELIVERY, MAINTENANCE
-Localização atual e capacidade
-Atribuição automática de pedidos próximos
-Histórico de entregas
 
 # 💳 Pagamentos e Compras
 
 Pagamentos com múltiplos métodos (CARD, WALLET, CASH, BANK_TRANSFER)
 Status: PENDING, APPROVED, FAILED, CANCELLED
-Geração de comprovativos (receiptUrl)
-Registro de transações com transactionId único
-
-# 📊 Analytics
-
-Dashboard de métricas globais
-Relatórios de vendas por vendedor, produto e período
-Análises de comportamento dos compradores
-Ranking de vendedores e produtos mais vendidos
-
-# 🧠 Extras Modernos
-
-Soft Delete (deletedAt em todas as entidades)
-DTOs validados com Zod / class-validator
-Swagger automático com autenticação
-Event Emitter para notificações internas
-Logging detalhado com interceptors
-Performance monitor com interceptors personalizados
-Sistema de auditoria de ações (quem fez o quê e quando)
 
 ## ⚙️ Como rodar
 
@@ -112,4 +81,7 @@ npx prisma migrate dev
 
 # Iniciar o servidor
 npm run dev
+
+Documentação da API
+http://localhost:3000/docs
 ```
