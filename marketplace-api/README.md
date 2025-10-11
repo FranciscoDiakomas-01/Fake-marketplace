@@ -1,4 +1,4 @@
-## 🚀 Marketplace API — Backend Ultra Pleno (NestJS + Prisma)
+## 🚀 Marketplace API — Backend  (NestJS + Prisma)
 
 API moderna, modular e escalável desenvolvida com NestJS, TypeScript e Prisma ORM, representando um ecossistema completo de marketplace com vendedores, compradores, produtos, carrinhas e sistema de pagamentos.
 
@@ -74,7 +74,7 @@ cp  .env
 # colocar esse texto na .env , não muda o valor do DatabaseURL pois usei sqlite
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="super_secret_key"
-PORT=3333
+PORT=3000
 
 # Rodar migrações do Prisma
 npx prisma migrate dev
